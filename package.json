@@ -1,0 +1,13 @@
+{
+  "name": "parcel-replay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "sample": "node scripts/sample.js",
+    "report": "node cli.js docs/sample.csv"
+  }
+}
