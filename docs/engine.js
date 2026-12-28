@@ -1,5 +1,5 @@
 // All partitions of a six-unit column, ignoring the order of its doors.
-const patterns = ['SML', 'SSMM', 'SSSL', 'SSSSM', 'MMM', 'LL', 'SSSSSS']
+export const patterns = ['SML', 'SSMM', 'SSSL', 'SSSSM', 'MMM', 'LL', 'SSSSSS']
 const sizes = ['S', 'M', 'L']
 
 function counts(mix) {

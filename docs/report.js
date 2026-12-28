@@ -1,7 +1,7 @@
-import { analyze } from './engine.js'
+import { analyze, patterns } from './engine.js'
 import { parseCSV } from './data.js'
 
-export const patterns = ['SML', 'SSSSSS', 'SSSSM', 'SSMM', 'SSSL', 'MMM', 'LL']
+export { patterns }
 
 // Preserve both sides of the change. Net gain alone hides displaced parcels.
 export function compare(csv, columns = 8, pattern = 'SML') {

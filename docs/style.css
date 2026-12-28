@@ -1,0 +1,75 @@
+:root { color-scheme:light; --ink:#152641; --sub:#53657c; --line:#d4dce6; --blue:#2458c6; --hot:#ffb449; font:16px/1.5 "Avenir Next","Segoe UI",Arial,sans-serif; color:var(--ink); background:#f4f6f9 }
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+.wrap { width:min(1080px,93%); margin:auto }
+header { background:white; border-bottom:1px solid var(--line) }
+.bar, .controls, .settings, nav, strong, .input, .key, .event, .foot, .notes, .row, .scrub { display:flex; align-items:center; justify-content:space-between; gap:16px }
+.bar { min-height:72px }
+strong { font-size:22px; letter-spacing:-.9px; gap:9px }
+a,button,select { color:var(--ink); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer }
+a { text-underline-offset:4px; text-decoration-color:#98abc4 }
+button,select { background:white; border:1px solid #b4c0d1; padding:8px 12px; border-radius:7px; min-height:38px }
+button:hover:not(:disabled),a:hover { color:var(--blue); border-color:var(--blue) }
+button:disabled { opacity:.45; cursor:default }
+:focus-visible { outline:3px solid #ca5100; outline-offset:3px }
+.controls { margin:26px 0 36px; flex-wrap:wrap }
+label,.input,.foot,.key,.event,.row p { font-size:14px; color:var(--sub) }
+label { display:flex; align-items:center; gap:8px }
+select { padding:7px }
+#source { overflow-wrap:anywhere }
+#export,#import { background:var(--ink); color:white; border-color:var(--ink); white-space:nowrap }
+#export:hover,#import:hover { background:var(--blue); color:white }
+#error { color:#982210; margin:12px 0 }
+h1 { font-size:clamp(31px,4.3vw,56px); letter-spacing:-.052em; line-height:1.1; font-weight:650; text-wrap:balance }
+#explain { margin:10px 0 26px; color:var(--sub); font-size:17px }
+.paper { background:white; border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 4px 10px #18385904 }
+.banks { display:grid; grid-template-columns:1fr 1fr }
+article { padding:24px 6% 6px; min-width:0; background:radial-gradient(#d8e1f1 .8px,transparent .85px) 0 0/14px 14px }
+article+article { border-left:1px solid var(--line) }
+h2 { font-size:20px; letter-spacing:-.6px; line-height:1.25 }
+.score { font-size:25px; letter-spacing:-1px; font-weight:600; text-align:right }
+.score small { display:block; font-size:12px; color:var(--sub); font-weight:500; letter-spacing:0; margin-top:-4px }
+.bank { display:block; width:100%; margin:15px auto 8px }
+.door { fill:#f8fafc; stroke:#344a65; stroke-width:1.4 }
+.busy { fill:#3867cd }
+.selected { fill:var(--hot) }
+.bank text { font:600 11px ui-monospace,monospace; fill:#3a526b }
+.busy+text { fill:white }
+.outcome { text-align:center; font-size:14px; font-weight:600; margin:8px auto; color:var(--ink) }
+.miss { color:#9e3811 }
+.key { justify-content:center; padding:14px; gap:20px; font-size:13px }
+.key span:before { content:''; display:inline-block; width:11px; height:11px; background:#f8fafc; border:1px solid #70859e; border-radius:3px; margin-right:6px; vertical-align:-1px }
+.key span:nth-child(2):before { background:#3867cd }
+.key span:last-child:before { background:var(--hot); border-color:#ce7a1b }
+.timeline { background:#f7f9fc; border-top:1px solid var(--line); padding:18px 3% 12px }
+.event b { color:var(--ink); font-size:16px; overflow-wrap:anywhere }
+#time { text-align:right }
+.scrub { margin-top:10px }
+.scrub button { font-size:18px; padding:5px 11px }
+#slider { flex:1; min-width:0; cursor:pointer; accent-color:var(--blue) }
+#change { background:none; border:none; color:var(--blue); padding:4px 0 }
+.notes { padding:28px 0; border-bottom:1px solid var(--line) }
+.notes p, details p { color:var(--sub); margin-top:8px; max-width:75ch }
+details { padding:22px 0 48px }
+summary { cursor:pointer; font-weight:600 }
+pre { overflow:auto; padding:16px; background:white }
+@media(max-width:740px) {
+  .wrap { width:92% }
+  .bar { min-height:60px }
+  strong { font-size:18px; gap:4px }
+  strong svg { width:25px }
+  nav,.settings,.input,.event,.foot { gap:10px }
+  nav a,label,.key,.foot,#change,.event { font-size:12px }
+  .controls { margin:18px 0 24px; gap:12px }
+  .settings { width:100%; flex-wrap:wrap }
+  #explain { font-size:15px; margin-bottom:18px }
+  .banks { grid-template-columns:1fr }
+  article { padding:14px 5% 2px }
+  article+article { border-left:none; border-top:1px solid var(--line) }
+  .bank { max-width:390px; margin:5px auto }
+  .key { gap:10px; flex-wrap:wrap; padding:10px 4px }
+  .notes { align-items:start; flex-direction:column }
+  .event b { font-size:14px }
+  h2 { font-size:18px }
+}
+#lost { margin-top:12px; color:var(--blue) }

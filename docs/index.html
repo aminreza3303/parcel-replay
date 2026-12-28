@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Replay a parcel log against two locker layouts, compare misses and inspect each decision.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Parcel Replay · Locker sizing lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <strong><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9 16 2 29 9V23L16 30 3 23Z" fill="#2458c6" stroke="#2458c6"/><path d="m3 9 13 7 13-7M16 16v14M10 6l13 7v6" stroke="white"/></svg>Parcel Replay</strong>
+    <nav><a href="sample.csv" download>Sample CSV</a><a href="https://github.com/aminreza3303/parcel-replay">GitHub ↗</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="controls">
+    <div class="input"><button id="import">Load CSV</button><input id="file" hidden type="file" accept=".csv,text/csv">
+    <span id="source">Synthetic week</span><button id="reset" hidden>Reset</button></div>
+    <div class="settings">
+      <label>Columns <select id="columns"></select></label>
+      <label>Current stack <select id="pattern"></select></label>
+    </div>
+  </section>
+  <p role="alert" id="error" hidden></p>
+  <noscript>Enable JavaScript to replay a parcel log.</noscript>
+  <div id="result" hidden>
+    <div aria-live="polite">
+      <h1 id="headline"></h1>
+      <p id="explain"></p>
+    </div>
+    <section class="paper" aria-label="Locker comparison">
+      <div class="banks">
+        <article id="current"></article>
+        <article id="proposal"></article>
+      </div>
+      <div class="key"><span>Available</span><span>Occupied</span><span>Selected parcel</span></div>
+      <section class="timeline">
+        <div class="event"><b id="parcel"></b><span id="time"></span></div>
+        <div class="scrub">
+          <button id="prev" aria-label="Previous arrival">←</button>
+          <input id="slider" type="range" aria-label="Validation arrival">
+          <button id="next" aria-label="Next arrival">→</button>
+        </div>
+        <div class="foot"><span id="position"></span><button id="change">Next changed outcome ↗</button></div>
+      </section>
+    </section>
+    <section class="notes">
+      <div><h2>What changed?</h2><p id="impact"></p><button id="lost">Inspect displaced deliveries</button></div>
+      <button id="export">Export audit CSV ↓</button>
+    </section>
+    <details>
+      <summary>How this works &amp; CSV format</summary>
+      <p id="method"></p>
+      <p>Each column is six units high. Small doors take one unit, medium two and large three. A parcel uses the smallest free door that fits. Pickups free doors before arrivals at the same time. A missed delivery never retries.</p>
+      <p>Compare the added door count and the lost deliveries before you change hardware. This model ignores the cost of doors, divider thickness and accessibility. Results describe this log only.</p>
+      <p>Load 2–2,000 unquoted rows with unique IDs (letters, digits, hyphen or underscore), size S, M or L and two UTC times. Include all attempts and an assumed pickup for misses. Files stay in this tab.</p>
+      <pre>id,size,arrival,pickup
+box01,M,2026-06-01T09:00:00Z,2026-06-01T13:00:00Z
+box02,S,2026-06-01T10:00:00Z,2026-06-01T14:30:00Z</pre>
+    </details>
+  </div>
+</main>
+</body>
+</html>
