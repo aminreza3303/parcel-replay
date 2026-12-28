@@ -144,5 +144,10 @@ try {
   const response = await fetch('sample.csv')
   if (!response.ok) throw new Error('Sample unavailable. Load a CSV to start.')
   sample = await response.text()
-  if (!report) load(sample, name)
+  if (!report) {
+    load(sample, name)
+    const parcel = new URLSearchParams(location.search).get('parcel')
+    const i = report?.rows.findIndex(row => row.id === parcel)
+    if (report && i >= report.split) select(i)
+  }
 } catch (error) { if (!report) showError(error) }

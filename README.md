@@ -1,0 +1,57 @@
+# Parcel Replay
+
+Can the same eight locker columns accept more deliveries? Replay a week of arrivals, change the door sizes and inspect the parcels that lose their spot.
+
+[Open the interactive replay](https://aminreza3303.github.io/parcel-replay/) · [Inspect a missed delivery](https://aminreza3303.github.io/parcel-replay/?parcel=P-201) · [Download the sample](docs/sample.csv)
+
+[![Parcel P-216 finds a small door in the proposed layout while the current bank is full](assets/replay.png)](https://aminreza3303.github.io/parcel-replay/)
+
+## The decision
+
+The synthetic log has 266 delivery attempts. The simulator picks a layout on the first 186, then scores both layouts on the last 80. Both banks have eight columns, each six units tall.
+
+| Layout | Small | Medium | Large | Total doors | Accepted | Missed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Current | 8 | 8 | 8 | 24 | 61 | 19 |
+| Proposed | 20 | 8 | 4 | 32 | 75 | 5 |
+
+The new layout recovers 17 deliveries and loses 3. All three losses are large parcels. At 09:04 UTC on June 6, [P-201](https://aminreza3303.github.io/parcel-replay/?parcel=P-201) arrives while **14 doors are empty**. All four large doors are occupied.
+
+The extra eight doors also mean eight more locks to buy and maintain. Before ordering hardware, price those locks and check whether the site can reroute large parcels. If large deliveries have a service guarantee, maximizing the total accepted count could be the wrong objective.
+
+## Run locally
+
+The browser and command line share the [same model](docs/engine.js). Node.js 20+ runs the tests and CLI without package installation. Serve the UI with any static server.
+
+```sh
+git clone https://github.com/aminreza3303/parcel-replay.git
+cd parcel-replay
+node --test
+node cli.js docs/sample.csv
+node cli.js docs/sample.csv 8 SML --audit > decisions.csv
+python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
+```
+
+Open [localhost:8080](http://127.0.0.1:8080/). Choose **Inspect displaced deliveries** to cycle through losses. The audit CSV includes both periods. Door numbers start at one and run down each column, left to right. A code like `L3` means large door 3.
+
+## Bring a delivery log
+
+```csv
+id,size,arrival,pickup
+box01,M,2026-06-01T09:00:00Z,2026-06-01T13:00:00Z
+box02,S,2026-06-01T10:00:00Z,2026-06-01T14:30:00Z
+```
+
+Use the exact header, 2–2,000 unquoted rows and at least two distinct arrival times. IDs must be unique and contain 1–40 ASCII letters, digits, hyphens or underscores. Use S, M or L and UTC timestamps to the second. Each pickup must follow arrival. The browser reads files locally and limits imports to 512 KiB.
+
+Include **all delivery attempts**. A log of successful drops alone hides unmet demand. For a failed delivery, supply an estimated pickup time and repeat the comparison with shorter and longer estimates. Remove customer details before importing. The [sample generator](scripts/sample.js) reproduces the synthetic log with `npm run sample`.
+
+## Model and limits
+
+- **Space.** S, M and L take one, two and three height units. Choose 1–10 columns. The current stack repeats across the bank. Valid stacks are `SML`, `SSMM`, `SSSL`, `SSSSM`, `MMM`, `LL` and `SSSSSS`.
+- **Search.** Build one column at a time. Merge states with identical door counts because location has no effect on acceptance. Eight columns yield 217 distinct mixes. Ties favor the smallest sum of absolute changes in S, M and L counts, then the first enumerated mix.
+- **Replay.** Release pickups before arrivals at the same instant. Keep input order for simultaneous arrivals. Give each parcel the smallest free door that fits. A rejected parcel never retries.
+- **Validation.** Split at the arrival-time boundary closest to 70%, preferring the earlier boundary on a tie. Select on the first period alone. Replay from the beginning so occupied doors stay occupied across the split. A new layout can perform worse on later arrivals.
+- **Scope.** This is a sizing experiment. It assumes fixed width, depth and pickup behavior. It omits divider thickness, reach, maintenance outages and routing costs. Validate the physical design and test fresh weeks before a rollout.
+
+[MIT license](LICENSE)
