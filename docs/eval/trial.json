@@ -1,0 +1,11 @@
+{
+  "P-201/0":{"outcome":"displaced","baseline":"L3","proposed":"too-small","pickupTime":null},
+  "P-216/0":{"outcome":"recovered","baseline":"full","proposed":"S23","pickupTime":null},
+  "P-209/0":{"outcome":"neither","baseline":"too-small","proposed":"too-small","pickupTime":null},
+  "P-187/0":{"outcome":"both","baseline":"S1","proposed":"S1","pickupTime":null},
+  "P-999/0":{"outcome":"unknown","baseline":null,"proposed":null,"pickupTime":null},
+  "P-201/6":{"outcome":"both","baseline":"L3","proposed":"L9","pickupTime":null},
+  "P-217/6":{"outcome":"neither","baseline":"full","proposed":"too-small","pickupTime":null},
+  "P-209/6":{"outcome":"recovered","baseline":"too-small","proposed":"L18","pickupTime":null},
+  "P-214/6":{"outcome":"displaced","baseline":"L9","proposed":"too-small","pickupTime":null}
+}
