@@ -4,12 +4,12 @@ import { parseCSV } from './data.js'
 export { patterns }
 
 // Preserve both sides of the change. Net gain alone hides displaced parcels.
-export function compare(csv, columns = 8, pattern = 'SML') {
+export function compare(csv, columns = 8, pattern = 'SML', minLarge = 0) {
   if (!Number.isInteger(columns) || columns < 1 || columns > 10 || !patterns.includes(pattern)) {
     throw new Error('Choose 1–10 columns and a valid six-unit pattern.')
   }
   const rows = parseCSV(csv)
-  const result = analyze(rows, columns, pattern)
+  const result = analyze(rows, columns, pattern, minLarge)
   const { baseline, proposed, split, candidates } = result
   const totals = { recovered: 0, displaced: 0, both: 0, neither: 0 }
   const changes = rows.map((row, i) => {
@@ -20,7 +20,7 @@ export function compare(csv, columns = 8, pattern = 'SML') {
     return status
   })
   const summary = {
-    columns, candidates, training: split, validation: rows.length - split,
+    columns, minLarge, candidates, training: split, validation: rows.length - split,
     validationStart: new Date(rows[split].arrival).toISOString(),
     baseline: baseline.mix, proposed: proposed.mix,
     ...totals, net: totals.recovered - totals.displaced

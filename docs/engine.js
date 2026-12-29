@@ -89,9 +89,14 @@ function splitIndex(rows) {
   return split
 }
 
-export function analyze(rows, columns = 8, pattern = 'SML') {
+export function analyze(rows, columns = 8, pattern = 'SML', minLarge = 0) {
   if (!patterns.includes(pattern)) throw new Error('Choose a valid six-unit column pattern.')
-  const options = layouts(columns)
+  const mixes = layouts(columns)
+  if (!Number.isInteger(minLarge) || minLarge < 0 || minLarge > columns * 2) {
+    throw new Error('Minimum large doors must be an integer from 0 to ' + columns * 2 + '.')
+  }
+  // Apply the hardware constraint before scoring. The installed bank stays fixed.
+  const options = minLarge ? mixes.filter(mix => counts(mix)[2] >= minLarge) : mixes
   const split = splitIndex(rows)
   const train = history(rows.slice(0, split))
   const current = Array(columns).fill(pattern)

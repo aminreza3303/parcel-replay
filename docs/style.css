@@ -62,6 +62,8 @@ pre { overflow:auto; padding:16px; background:white }
   nav a,label,.key,.foot,#change,.event { font-size:12px }
   .controls { margin:18px 0 24px; gap:12px }
   .settings { width:100%; flex-wrap:wrap }
+  .settings label { flex-direction:column; align-items:start; gap:4px }
+  .settings select { width:100% }
   #explain { font-size:15px; margin-bottom:18px }
   .banks { grid-template-columns:1fr }
   article { padding:14px 5% 2px }

@@ -19,6 +19,17 @@ The new layout recovers 17 deliveries and loses 3. All three losses are large pa
 
 The extra eight doors also mean eight more locks to buy and maintain. Before ordering hardware, price those locks and check whether the site can reroute large parcels. If large deliveries have a service guarantee, maximizing the total accepted count could be the wrong objective.
 
+## What if six doors must fit large parcels?
+
+[Replay P-201 with a six-door minimum](https://aminreza3303.github.io/parcel-replay/?minLarge=6&parcel=P-201). The proposed bank now accepts that delivery. The constraint leaves 91 of the original 217 layouts to score on the first 186 arrivals.
+
+| Minimum large doors | Proposed S / M / L | Accepted out of 80 | Recovered | Displaced |
+| --- | --- | ---: | ---: | ---: |
+| 0 | 20 / 8 / 4 | 75 | 17 | 3 |
+| 6 | 16 / 7 / 6 | 70 | 10 | 1 |
+
+The second proposal displaces two fewer deliveries but accepts five fewer in total. The minimum applies only to the proposed hardware. A small parcel can still occupy a large door when the other sizes are full. Choose a constraint before testing on a fresh week. Both comparisons here use the same week.
+
 ## Run locally
 
 The browser and command line share the [same model](docs/engine.js). Node.js 20+ runs the tests and CLI without package installation. Serve the UI with any static server.
@@ -28,6 +39,7 @@ git clone https://github.com/aminreza3303/parcel-replay.git
 cd parcel-replay
 node --test
 node cli.js docs/sample.csv
+node cli.js docs/sample.csv 8 SML --min-large=6
 node cli.js docs/sample.csv 8 SML --audit > decisions.csv
 python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
@@ -54,4 +66,4 @@ Include **all delivery attempts**. A log of successful drops alone hides unmet d
 - **Validation.** Split at the arrival-time boundary closest to 70%, preferring the earlier boundary on a tie. Select on the first period alone. Replay from the beginning so occupied doors stay occupied across the split. A new layout can perform worse on later arrivals.
 - **Scope.** This is a sizing experiment. It assumes fixed width, depth and pickup behavior. It omits divider thickness, reach, maintenance outages and routing costs. Validate the physical design and test fresh weeks before a rollout.
 
-[MIT license](LICENSE)
+[Test runs](https://github.com/aminreza3303/parcel-replay/actions/workflows/ci.yml) · [MIT license](LICENSE)

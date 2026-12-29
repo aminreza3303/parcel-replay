@@ -4,6 +4,15 @@ const el = id => document.getElementById(id)
 let sample, csv, report, index
 for (let i = 1; i <= 10; i++) el('columns').add(new Option(i, i))
 el('columns').value = 8
+function updateMinimum(value) {
+  const max = Number(el('columns').value) * 2
+  const menu = el('min-large')
+  menu.replaceChildren()
+  for (let n = 0; n <= max; n++) menu.add(new Option(n, n))
+  menu.value = Math.min(value, max)
+}
+const initial = new URLSearchParams(location.search).get('minLarge')
+updateMinimum(/^\d+$/.test(initial) && Number(initial) <= 16 ? Number(initial) : 0)
 for (const pattern of patterns) el('pattern').add(new Option(pattern, pattern))
 
 function elevation({ mix, events }, i) {
@@ -67,12 +76,12 @@ function select(i) {
 function load(input, name) {
   try {
     const columns = Number(el('columns').value)
-    const next = compare(input, columns, el('pattern').value)
+    const next = compare(input, columns, el('pattern').value, Number(el('min-large').value))
     const { summary:s, split, changes, rows } = next
     csv = input
     report = next
     el('source').textContent = name + ' · ' + rows.length + ' arrivals'
-    el('reset').hidden = input === sample && columns === 8 && el('pattern').value === 'SML'
+    el('reset').hidden = input === sample && s.minLarge === 0 && columns === 8 && el('pattern').value === 'SML'
     const gain = Math.abs(s.net)
     el('headline').textContent = gain
       ? `${gain} ${s.net>0?'more':'fewer'} ${gain===1?'parcel':'parcels'} in the same space.`
@@ -113,7 +122,11 @@ el('lost').onclick = () => {
   el('slider').focus()
   document.querySelector('.paper').scrollIntoView({ block: 'center' })
 }
-el('columns').onchange = el('pattern').onchange = () => { if (csv) load(csv, name) }
+el('columns').onchange = () => {
+  updateMinimum(Number(el('min-large').value))
+  if (csv) load(csv, name)
+}
+el('min-large').onchange = el('pattern').onchange = () => { if (csv) load(csv, name) }
 el('import').onclick = () => el('file').click()
 el('file').onchange = async event => {
   const file = event.target.files[0]
@@ -129,6 +142,7 @@ el('file').onchange = async event => {
 el('reset').onclick = () => {
   el('columns').value = 8
   el('pattern').value = 'SML'
+  updateMinimum(0)
   name = 'Synthetic week'
   if (sample) load(sample, name)
   else location.reload()
