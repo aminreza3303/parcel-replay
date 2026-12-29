@@ -36,6 +36,7 @@ h2 { font-size:20px; letter-spacing:-.6px; line-height:1.25 }
 .bank text { font:600 11px ui-monospace,monospace; fill:#3a526b }
 .busy+text { fill:white }
 .outcome { text-align:center; font-size:14px; font-weight:600; margin:8px auto; color:var(--ink) }
+.capacity { color:var(--sub); text-align:center; font-size:13px; font-variant-numeric:tabular-nums; margin:0 auto 8px }
 .miss { color:#9e3811 }
 .key { justify-content:center; padding:14px; gap:20px; font-size:13px }
 .key span:before { content:''; display:inline-block; width:11px; height:11px; background:#f8fafc; border:1px solid #70859e; border-radius:3px; margin-right:6px; vertical-align:-1px }

@@ -1,3 +1,4 @@
+import { inspect } from './inspect.js'
 import { compare, audit, patterns } from './report.js'
 
 const el = id => document.getElementById(id)
@@ -45,26 +46,27 @@ function elevation({ mix, events }, i) {
     ${doors}</svg>`
 }
 
-function bank(id, title, run, accepted) {
-  const { mix, events } = run
-  const { slot, occupied } = events[index]
+function bank(id, title, run, accepted, { slot, freeBefore, reason }) {
+  const { mix } = run
   const sizes = mix.join('')
   const counts = ['S','M','L'].map(size => [...sizes].filter(s => s === size).length + size).join(' · ')
-  const empty = occupied.filter(x => x === null).length
-  const outcome = slot < 0 ? (empty ? 'Missed · no free door fits' : 'Missed · all doors full')
-    : `Placed in door ${slot+1} · size ${sizes[slot]}`
+  const outcome = slot ? `Placed in door ${slot.slice(1)} · size ${slot[0]}`
+    : reason === 'full' ? 'Missed · all doors full' : 'Missed · no free door fits'
+  const { S, M, L } = freeBefore
   // Only validated sizes and restricted parcel IDs reach the SVG markup.
   el(id).innerHTML = `<div class="row"><div><h2>${title}</h2><p>${counts}</p></div>
     <div class="score">${accepted} / ${report.summary.validation}<small>accepted</small></div></div>
-    ${elevation(run, index)}<p class="outcome ${slot<0?'miss':''}">${outcome}</p>`
+    ${elevation(run, index)}<p class="outcome ${!slot?'miss':''}">${outcome}</p>
+    <p class="capacity">Free before arrival · ${S}S · ${M}M · ${L}L</p>`
 }
 
 function select(i) {
   index = i
   const { rows, summary: s, split, baseline, proposed } = report
-  bank('current', 'Current layout', baseline, s.both+s.displaced)
-  bank('proposal', 'Proposed layout', proposed, s.both+s.recovered)
   const row = rows[i]
+  const facts = inspect(report, row.id)
+  bank('current', 'Current layout', baseline, s.both+s.displaced, facts.baseline)
+  bank('proposal', 'Proposed layout', proposed, s.both+s.recovered, facts.proposed)
   el('time').textContent = new Date(row.arrival).toISOString().replace('T',' · ').replace('.000Z',' UTC')
   el('parcel').textContent = row.id + ' · Size ' + row.size
   el('slider').value = i

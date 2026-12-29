@@ -30,6 +30,46 @@ The extra eight doors also mean eight more locks to buy and maintain. Before ord
 
 The second proposal displaces two fewer deliveries but accepts five fewer in total. The minimum applies only to the proposed hardware. A small parcel can still occupy a large door when the other sizes are full. Choose a constraint before testing on a fresh week. Both comparisons here use the same week.
 
+## Why was a delivery missed?
+
+The drawings show occupancy **after** each decision. The line below each drawing counts free doors **before** placing that parcel, including any pickups at the same instant.
+
+For a support question, [inspect one parcel](docs/inspect.js) instead of passing the whole log to a model. Run these commands from the repository root with Node.js 20+.
+
+```sh
+node cli.js docs/sample.csv --parcel=P-201
+node cli.js docs/sample.csv --parcel=P-201 --min-large=6
+node cli.js docs/sample.csv --parcel=P-216
+```
+
+| Request | Current layout | Proposed layout | Evidence |
+| --- | --- | --- | --- |
+| [P-201](https://aminreza3303.github.io/parcel-replay/?parcel=P-201) | L3 | Missed | 9 small and 5 medium doors free, zero large |
+| [P-201, minimum 6 large](https://aminreza3303.github.io/parcel-replay/?minLarge=6&parcel=P-201) | L3 | L9 | 3 large doors free before placement |
+| [P-216](https://aminreza3303.github.io/parcel-replay/?parcel=P-216) | Missed | S23 | Current bank full, proposed bank had 7 small doors free |
+
+The JSON output contains only the requested ID, size, period, outcome and the two placement records. An unknown ID returns a nonzero exit code and no report. A missing record says nothing about whether an actual delivery happened.
+
+### Use the lookup as a read-only tool
+
+A local application can parse the approved log once and expose a single operation to an assistant.
+
+```js
+import { compare } from './docs/report.js'
+import { inspect } from './docs/inspect.js'
+
+export function makeLookup(csv, minLarge = 0) {
+  const report = compare(csv, 8, 'SML', minLarge)
+  return ({ id }) => inspect(report, id) ?? { error: 'unknown parcel' }
+}
+```
+
+Keep file selection and layout policy in the application. In a real support system, check the caller’s access to each parcel before lookup. Give the assistant one instruction to start with.
+
+> Explain both outcomes using the returned facts. Distinguish a full bank from a size mismatch. If the ID is unknown, ask for a correction. If asked when a door will open, say that the lookup provides no pickup forecast.
+
+The [lookup tests](tests/inspect.test.js) check the facts a model would receive. Evaluating a model’s answers requires a separate run.
+
 ## Run locally
 
 The browser and command line share the [same model](docs/engine.js). Node.js 20+ runs the tests and CLI without package installation. Serve the UI with any static server.

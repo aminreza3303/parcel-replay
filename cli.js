@@ -1,17 +1,29 @@
 import { readFileSync } from 'node:fs'
 import { compare, audit } from './docs/report.js'
+import { inspect } from './docs/inspect.js'
+
+const usage = 'Usage: node cli.js file.csv [columns] [pattern] [--min-large=N] [--audit | --parcel=ID]'
 
 try {
-  const args = process.argv.slice(2)
-  const details = args.at(-1) === '--audit'
-  if (details) args.pop()
-  const minimum = args.at(-1)?.startsWith('--min-large=') ? args.pop().slice(12) : '0'
-  if (!args.length || args.length > 3 || !/^\d+$/.test(minimum)) {
-    throw new Error('Usage: node cli.js file.csv [columns] [pattern] [--min-large=N] [--audit]')
+  const args = []
+  let minimum, id, details = false
+  for (const arg of process.argv.slice(2)) {
+    if (!arg.startsWith('--')) args.push(arg)
+    else if (arg === '--audit' && !details) details = true
+    else if (/^--min-large=\d+$/.test(arg) && minimum === undefined) minimum = Number(arg.split('=')[1])
+    else if (/^--parcel=[A-Za-z0-9_-]{1,40}$/.test(arg) && id === undefined) id = arg.split('=')[1]
+    else throw new Error(usage)
   }
+  if (!args.length || args.length > 3 || (details && id)) throw new Error(usage)
   const [path, columns = '8', pattern = 'SML'] = args
-  const result = compare(readFileSync(path, 'utf8'), Number(columns), pattern, Number(minimum))
-  process.stdout.write(details ? audit(result) : JSON.stringify(result.summary, null, 2) + '\n')
+  const result = compare(readFileSync(path, 'utf8'), Number(columns), pattern, minimum)
+  if (details) {
+    process.stdout.write(audit(result))
+  } else {
+    const data = id ? inspect(result, id) : result.summary
+    if (!data) throw new Error('Parcel ID not found in this log.')
+    process.stdout.write(JSON.stringify(data, null, 2) + '\n')
+  }
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1
