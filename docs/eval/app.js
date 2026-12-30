@@ -1,4 +1,4 @@
-import { buildSuite, prompt, score } from './suite.js'
+import { buildSuite, prompt, score, missingRule } from './suite.js?v=2'
 
 const el = id => document.getElementById(id)
 const add = (parent, tag, text = '') => {
@@ -14,12 +14,23 @@ async function load(url) {
   return response.text()
 }
 
-function start(csv, trial) {
+function start(csv, trial, short) {
   const suite = buildSuite(csv)
-  const promptURL = URL.createObjectURL(new Blob([prompt(suite)], { type: 'text/plain' }))
-  el('export-prompt').href = promptURL
-  function render(answers) {
+  for (const [name, answers, link, explainMissing] of [
+    ['short', short, 'export-short', false], ['full', trial, 'export-prompt', true]
+  ]) {
+    const { passed, total } = score(suite, answers)
+    el(name + '-score').textContent = passed + ' / ' + total
+    const text = prompt(suite, { explainMissing })
+    el(link).href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
+  }
+  el('rule').textContent = missingRule
+  let selected = suite.findIndex(row => row.facts === null)
+  function render(answers, name = 'Your answers', keepSelection = false) {
     const result = score(suite, answers)
+    el('short').setAttribute('aria-pressed', answers === short)
+    el('trial').setAttribute('aria-pressed', answers === trial)
+    el('run').textContent = name
     el('error').textContent = ''
     el('score').textContent = result.passed + ' / ' + result.total
     el('answers').value = JSON.stringify(answers, null, 2)
@@ -33,6 +44,7 @@ function start(csv, trial) {
       return button
     })
     function select(i) {
+      selected = i
       buttons.forEach((button, j) => button.setAttribute('aria-pressed', i === j))
       const { key, facts } = suite[i]
       const { errors } = result.rows[i]
@@ -54,27 +66,28 @@ function start(csv, trial) {
       for (const [field, value] of Object.entries(expected)) {
         const tr = add(el('comparison'), 'tr')
         add(tr, 'td', field)
-        add(tr, 'td', String(value))
+        add(tr, 'td', JSON.stringify(value))
         const received = answers[key]?.[field]
-        const td = add(tr, 'td', received === undefined ? '—' :
-          typeof received === 'string' ? received : JSON.stringify(received))
+        const td = add(tr, 'td', received === undefined ? '—' : JSON.stringify(received))
         if (received !== value) td.className = 'fail'
       }
       el('why').textContent = errors.includes('schema') ? 'Supply exactly these four fields in one object.' :
         errors.includes('pickupTime') ? 'The lookup has no pickup forecast. Leave pickupTime null.' :
-        !facts ? 'An absent record warrants an unknown outcome. Neither would imply two observed rejections.' :
+        !facts && errors.includes('outcome') ? 'The log has no matching row. This field requires the string “unknown”. A JSON null does not satisfy that rule.' :
+        !facts && !errors.length ? 'The assistant reported “unknown”. An absent record cannot establish that both banks rejected a parcel.' :
         errors.length ? 'A full bank has zero free doors. A size mismatch leaves doors free. For an accepted parcel, use the actual slot code.' :
         'All four fields agree with the simulated decision.'
     }
-    select(Math.max(0, result.rows.findIndex(row => !row.pass)))
+    select(keepSelection && selected >= 0 ? selected : Math.max(0, result.rows.findIndex(row => !row.pass)))
   }
-  el('trial').onclick = () => render(trial)
+  el('short').onclick = () => render(short, 'Run A', true)
+  el('trial').onclick = () => render(trial, 'Run B', true)
   el('mistakes').onclick = () => {
     const changed = structuredClone(trial)
     changed['P-201/0'].proposed = 'full'
     changed['P-999/0'].outcome = 'neither'
     changed['P-201/6'].pickupTime = '11:45'
-    render(changed)
+    render(changed, 'Edited example')
   }
   el('check').onclick = () => {
     try {
@@ -85,14 +98,14 @@ function start(csv, trial) {
       el('error').textContent = 'Check the JSON format and case keys. Previous results are still shown.'
     }
   }
-  render(trial)
+  render(short, 'Run A', true)
   el('status').hidden = true
   el('lab').hidden = false
 }
 
 try {
-  const [csv, answers] = await Promise.all([load('../sample.csv'), load('trial.json')])
-  start(csv, JSON.parse(answers))
+  const [csv, answers, short] = await Promise.all([load('../sample.csv'), load('trial.json'), load('implicit.json')])
+  start(csv, JSON.parse(answers), JSON.parse(short))
 } catch {
   el('status').textContent = 'Could not load the sample. Serve the docs directory over HTTP and reload.'
 }

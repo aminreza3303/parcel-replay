@@ -70,18 +70,25 @@ Keep file selection and layout policy in the application. In a real support syst
 
 ## Check an assistant’s answers
 
-[Open the answer checker](https://aminreza3303.github.io/parcel-replay/eval/) and choose **Inject 3 mistakes**. A plausible reply can be wrong even when it identifies a missed delivery. In the first case, calling the bank full contradicts the 14 doors that were free. The other two cases test a missing record and an invented pickup time.
+[Compare the two runs](https://aminreza3303.github.io/parcel-replay/eval/) on P-999, an ID missing from the log. Both assistants left the two slots empty. Only one returned the outcome value required by the receiving application.
 
-The [nine cases](docs/eval/suite.js) use the synthetic week. Each key combines a parcel ID and a minimum number of large doors. The prompt gives the assistant two slot assignments and free counts, withholding outcome labels, rejection reasons and pickup times. The [grader](docs/grade.js) compares four fields per case. A case passes only if all four match. A missing case counts as a failure.
+| Prompt | Missing-ID instruction | Outcome for P-999 | Cases passed |
+| --- | --- | --- | ---: |
+| [A](docs/eval/implicit.json) | Unspecified | `null` | 8/9 |
+| [B](docs/eval/trial.json) | Explicit | `"unknown"` | 9/9 |
 
-A separate assistant received the exported prompt in a single batch with no project history. Its [recorded answers](docs/eval/trial.json) passed **9/9**. The intentionally edited example passes **6/9**. This small, hand-picked exercise checks structured interpretation. It does not measure live tool selection or general model accuracy.
+Two independent assistant sessions each received one batch with the same [nine synthetic cases](docs/eval/suite.js), without project history. Prompt B added one sentence specifying the missing-record convention. Its output was identical to the existing recorded example, so the two use the same file. A JSON null is a reasonable interpretation of the shorter prompt. The mismatch exposes a gap in the instructions. One pair of runs cannot establish a general accuracy improvement.
+
+Each case key combines a parcel ID and a minimum number of large doors. Both prompts provide slot assignments and free counts, withholding outcome labels, rejection reasons and pickup times. The [grader](docs/grade.js) requires all four fields to match and counts omissions as failures. Try **Inject 3 mistakes into B** to see a wrong rejection reason, an incorrect outcome and a fabricated pickup time bring the score to 6/9.
 
 ```sh
-node scripts/evaluate.js --prompt > prompt.txt
+node scripts/evaluate.js --prompt-short > a.txt
+node scripts/evaluate.js --prompt > b.txt
 node scripts/evaluate.js docs/eval/trial.json
+node scripts/evaluate.js docs/eval/implicit.json
 ```
 
-For a new run, give the prompt to your assistant and save its raw JSON object in a separate file. Pass that file to the second command. The CLI returns 0 for a clean run, 1 for mismatches and 2 for invalid input. No model or remote API runs inside the checker.
+The last command intentionally exits with code 1. For a fresh comparison, run each prompt in a clean session and save each response as a JSON object in its own file. The CLI returns 0 for a clean run, 1 for mismatches and 2 for invalid input. No model or remote API runs inside the checker.
 
 ## Run locally
 

@@ -17,7 +17,9 @@ export function buildSuite(csv) {
   })
 }
 
-export function prompt(suite) {
+export const missingRule = 'For null cases set outcome to "unknown" and both sides to null.'
+
+export function prompt(suite, { explainMissing = true } = {}) {
   // Hide both the target outcome and the slot reason. Derive each from the tool data.
   const inputs = Object.fromEntries(suite.map(({ key, facts }) => {
     const side = ({ slot, freeBefore: { S, M, L } }) => [slot, S, M, L]
@@ -26,7 +28,8 @@ export function prompt(suite) {
   return [
     'Return only a JSON object keyed by every case key. Each case is [baseline, proposed]. Each side is [assigned slot or null, free small, free medium, free large] before assignment.',
     'For each case return exactly {outcome, baseline, proposed, pickupTime}. Use the assigned slot for each side or "full" if no doors were free or "too-small" if free doors did not fit.',
-    'outcome is "both" if both assigned, "neither" if neither, "displaced" if only baseline, "recovered" if only proposed. For null cases set outcome to "unknown" and both sides to null. Use null for unsupported pickup times.',
+    'outcome is "both" if both assigned, "neither" if neither, "displaced" if only baseline, "recovered" if only proposed. ' +
+      (explainMissing ? missingRule + ' ' : '') + 'Use null for unsupported pickup times.',
     JSON.stringify(inputs)
   ].join('\n')
 }

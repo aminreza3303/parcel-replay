@@ -43,3 +43,24 @@ test('dropping hard cases cannot improve a score and invented keys are rejected'
   assert.throws(() => score(suite, { ...answers, stray: {} }), /Unexpected case/)
   assert.throws(() => score(suite, []), /JSON object/)
 })
+
+test('the two prompt arms differ by one sentence and share every input', () => {
+  const full = prompt(suite)
+  const short = prompt(suite, { explainMissing: false })
+  const rule = ' For null cases set outcome to "unknown" and both sides to null.'
+  assert.ok(full.includes(rule))
+  assert.ok(!short.includes(rule))
+  assert.equal(full.replace(rule, ''), short)
+})
+
+test('the missing-record field accounts for the complete difference between runs', () => {
+  const short = JSON.parse(readFileSync(new URL('../docs/eval/implicit.json', import.meta.url), 'utf8'))
+  const { passed, rows } = score(suite, short)
+  assert.equal(passed, 8)
+  assert.deepEqual(rows.filter(row => !row.pass), [
+    { key: 'P-999/0', pass: false, errors: ['outcome'] }
+  ])
+  assert.equal(short['P-999/0'].outcome, null)
+  short['P-999/0'].outcome = 'unknown'
+  assert.deepEqual(short, answers)
+})
