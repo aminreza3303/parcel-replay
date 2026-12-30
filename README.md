@@ -70,6 +70,8 @@ Keep file selection and layout policy in the application. In a real support syst
 
 ## Check an assistant’s answers
 
+[What should a support agent say when the parcel is missing?](missing-record.md) A short walkthrough of three lookups and which decisions can stay in code.
+
 [Compare the two runs](https://aminreza3303.github.io/parcel-replay/eval/) on P-999, an ID missing from the log. Both assistants left the two slots empty. Only one returned the outcome value required by the receiving application.
 
 | Prompt | Missing-ID instruction | Outcome for P-999 | Cases passed |
