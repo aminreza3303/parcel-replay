@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Compare two runs · Parcel Replay</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="eval.css?v=2">
+<link rel="stylesheet" href="paired.css">
+<script type="module" src="paired.js"></script>
+</head>
+<body>
+<header><div class="wrap bar"><strong>Parcel Replay</strong><nav><a href="./">Prompts</a><a href="../">Replay</a></nav></div></header>
+<main class="wrap">
+<p class="tag">SUPPORT / PAIRED EVALUATION</p>
+<h1>What changed between runs?</h1>
+<p class="intro">Check the same nine requests before and after a prompt change. A new failure can hide behind a better total.</p>
+<p id="status" role="status">Loading sample answers…</p>
+<section id="lab" hidden>
+<div class="tools" role="group" aria-label="Examples">
+<button id="edited" aria-pressed="false">Equal scores</button>
+<button id="recorded" aria-pressed="false">Recorded runs</button>
+<button id="custom" aria-expanded="false" aria-controls="editor">Paste two runs</button>
+</div>
+<section id="editor" hidden class="paper">
+<h2>Compare your answers</h2>
+<p class="hint">Run each <a href="./">prompt</a> in a separate session. Paste the two JSON objects here. Your answers stay in this tab.</p>
+<div class="panes">
+<div><label for="a">A · Original</label><textarea id="a" rows="7" spellcheck="false" maxlength="64000"></textarea></div>
+<div><label for="b">B · Candidate</label><textarea id="b" rows="7" spellcheck="false" maxlength="64000"></textarea></div>
+</div>
+<button id="check">Compare runs</button>
+<p id="error" role="alert"></p>
+</section>
+<p class="hint" id="source"></p>
+<section id="report" class="paper" aria-label="Comparison">
+<div id="summary" role="status" tabindex="-1"></div>
+<table aria-label="Cases with changed results first">
+<thead><tr><th>Case</th><th>Result</th><th>A</th><th>B</th></tr></thead>
+<tbody id="cases"></tbody>
+</table>
+</section>
+<p class="footer">Each row shows the fields that failed in each run. “Schema” means a missing or malformed answer. The number after / sets the minimum count of large doors. Follow a case link to replay the delivery. P-999 has no record.</p>
+</section>
+</main>
+</body></html>

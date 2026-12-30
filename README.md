@@ -90,6 +90,18 @@ node scripts/evaluate.js docs/eval/implicit.json
 
 The last command intentionally exits with code 1. For a fresh comparison, run each prompt in a clean session and save each response as a JSON object in its own file. The CLI returns 0 for a clean run, 1 for mismatches and 2 for invalid input. No model or remote API runs inside the checker.
 
+### Catch a regression at the same score
+
+[Compare two batches](https://aminreza3303.github.io/parcel-replay/eval/compare.html). The **Equal scores** example deliberately changes one field in run B. It still fixes the missing record, but now calls the bank full for P-201 even though smaller doors were free. Both runs pass 8/9. Rolling out B would give one customer a better answer and another a worse one.
+
+Choose **Recorded runs** to see the original outputs or paste two batches to check your own change locally. To gate a release, pass the previous answers first.
+
+```sh
+node scripts/compare.js docs/eval/implicit.json docs/eval/trial.json
+```
+
+The JSON report lists the failing fields on both sides. The command exits 1 if any passing case starts failing, 0 if no case regresses, and 2 for invalid input. A failure shared by both runs stays visible but does not block this check. Use `scripts/evaluate.js` to require every case to pass.
+
 ## Run locally
 
 The browser and command line share the [same model](docs/engine.js). Node.js 20+ runs the tests and CLI without package installation. Serve the UI with any static server.
